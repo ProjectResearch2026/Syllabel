@@ -381,7 +381,7 @@ export default function MobileSyllabusPage({
                   <div className="flex flex-wrap items-center gap-1">
                     <CourseTags tags={tags} />
                     {c.term && (
-                      <span className="rounded-md bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#1D4ED8]">
+                      <span className="rounded-md border border-tag-term-border bg-tag-term-bg px-2 py-0.5 text-[10px] font-semibold text-tag-term-fg">
                         {c.term}
                       </span>
                     )}
