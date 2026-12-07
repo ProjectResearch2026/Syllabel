@@ -78,6 +78,10 @@
   --color-tag-term-bg: #f2f4f7;
   --color-tag-term-border: #eaecf0;
   --color-tag-term-fg: #475467;
+  /* 登録方法(抽選登録・オープン登録)。講義詳細の見出しだけに出す(§8.1) */
+  --color-tag-registration-bg: #f0fdfa;
+  --color-tag-registration-border: #99f6e4;
+  --color-tag-registration-fg: #0f766e;
 
   /* 時間割セルの地色（種別ごと） */
   --color-cell-required: #ffe8e9;
