@@ -13389,8 +13389,10 @@
                       "type": "frame",
                       "id": "mwgkq",
                       "name": "TermBadge",
-                      "fill": "#EFF6FF",
+                      "fill": "$tag-term-bg",
                       "cornerRadius": 6,
+                      "stroke": "$tag-term-border",
+                      "strokeWidth": 1,
                       "padding": [
                         2,
                         8
@@ -13400,7 +13402,7 @@
                           "type": "text",
                           "id": "EL2Pt",
                           "name": "L",
-                          "fill": "#1D4ED8",
+                          "fill": "$tag-term-fg",
                           "content": "後期",
                           "fontFamily": "$font-sans",
                           "fontSize": 10,
@@ -13641,8 +13643,10 @@
                       "type": "frame",
                       "id": "HRTh3",
                       "name": "TermBadge",
-                      "fill": "#EFF6FF",
+                      "fill": "$tag-term-bg",
                       "cornerRadius": 6,
+                      "stroke": "$tag-term-border",
+                      "strokeWidth": 1,
                       "padding": [
                         2,
                         8
@@ -13652,7 +13656,7 @@
                           "type": "text",
                           "id": "vvWOU",
                           "name": "L",
-                          "fill": "#1D4ED8",
+                          "fill": "$tag-term-fg",
                           "content": "前期",
                           "fontFamily": "$font-sans",
                           "fontSize": 10,
@@ -13887,8 +13891,10 @@
                       "type": "frame",
                       "id": "Nt3Le",
                       "name": "TermBadge",
-                      "fill": "#EFF6FF",
+                      "fill": "$tag-term-bg",
                       "cornerRadius": 6,
+                      "stroke": "$tag-term-border",
+                      "strokeWidth": 1,
                       "padding": [
                         2,
                         8
@@ -13898,7 +13904,7 @@
                           "type": "text",
                           "id": "NdfYf",
                           "name": "L",
-                          "fill": "#1D4ED8",
+                          "fill": "$tag-term-fg",
                           "content": "後期",
                           "fontFamily": "$font-sans",
                           "fontSize": 10,
@@ -14133,8 +14139,10 @@
                       "type": "frame",
                       "id": "m6Xbq",
                       "name": "TermBadge",
-                      "fill": "#EFF6FF",
+                      "fill": "$tag-term-bg",
                       "cornerRadius": 6,
+                      "stroke": "$tag-term-border",
+                      "strokeWidth": 1,
                       "padding": [
                         2,
                         8
@@ -14144,7 +14152,7 @@
                           "type": "text",
                           "id": "m6ozig",
                           "name": "L",
-                          "fill": "#1D4ED8",
+                          "fill": "$tag-term-fg",
                           "content": "後期",
                           "fontFamily": "$font-sans",
                           "fontSize": 10,
@@ -14379,8 +14387,10 @@
                       "type": "frame",
                       "id": "HUDHd",
                       "name": "TermBadge",
-                      "fill": "#EFF6FF",
+                      "fill": "$tag-term-bg",
                       "cornerRadius": 6,
+                      "stroke": "$tag-term-border",
+                      "strokeWidth": 1,
                       "padding": [
                         2,
                         8
@@ -14390,7 +14400,7 @@
                           "type": "text",
                           "id": "V3iF9",
                           "name": "L",
-                          "fill": "#1D4ED8",
+                          "fill": "$tag-term-fg",
                           "content": "後期",
                           "fontFamily": "$font-sans",
                           "fontSize": 10,
@@ -23020,8 +23030,10 @@
                       "type": "frame",
                       "id": "lPv4U",
                       "name": "TermBadge",
-                      "fill": "#EFF6FF",
+                      "fill": "$tag-term-bg",
                       "cornerRadius": 6,
+                      "stroke": "$tag-term-border",
+                      "strokeWidth": 1,
                       "padding": [
                         2,
                         8
@@ -23031,7 +23043,7 @@
                           "type": "text",
                           "id": "gBDr0",
                           "name": "L",
-                          "fill": "#1D4ED8",
+                          "fill": "$tag-term-fg",
                           "content": "後期",
                           "fontFamily": "$font-sans",
                           "fontSize": 10,
@@ -23272,8 +23284,10 @@
                       "type": "frame",
                       "id": "KrzKS",
                       "name": "TermBadge",
-                      "fill": "#EFF6FF",
+                      "fill": "$tag-term-bg",
                       "cornerRadius": 6,
+                      "stroke": "$tag-term-border",
+                      "strokeWidth": 1,
                       "padding": [
                         2,
                         8
@@ -23283,7 +23297,7 @@
                           "type": "text",
                           "id": "WTBH6",
                           "name": "L",
-                          "fill": "#1D4ED8",
+                          "fill": "$tag-term-fg",
                           "content": "前期",
                           "fontFamily": "$font-sans",
                           "fontSize": 10,
@@ -23518,8 +23532,10 @@
                       "type": "frame",
                       "id": "p16vWv",
                       "name": "TermBadge",
-                      "fill": "#EFF6FF",
+                      "fill": "$tag-term-bg",
                       "cornerRadius": 6,
+                      "stroke": "$tag-term-border",
+                      "strokeWidth": 1,
                       "padding": [
                         2,
                         8
@@ -23529,7 +23545,7 @@
                           "type": "text",
                           "id": "e5EjuO",
                           "name": "L",
-                          "fill": "#1D4ED8",
+                          "fill": "$tag-term-fg",
                           "content": "後期",
                           "fontFamily": "$font-sans",
                           "fontSize": 10,
@@ -23764,8 +23780,10 @@
                       "type": "frame",
                       "id": "m0Hvb6",
                       "name": "TermBadge",
-                      "fill": "#EFF6FF",
+                      "fill": "$tag-term-bg",
                       "cornerRadius": 6,
+                      "stroke": "$tag-term-border",
+                      "strokeWidth": 1,
                       "padding": [
                         2,
                         8
@@ -23775,7 +23793,7 @@
                           "type": "text",
                           "id": "BJa9V",
                           "name": "L",
-                          "fill": "#1D4ED8",
+                          "fill": "$tag-term-fg",
                           "content": "後期",
                           "fontFamily": "$font-sans",
                           "fontSize": 10,
@@ -24010,8 +24028,10 @@
                       "type": "frame",
                       "id": "qMJqE",
                       "name": "TermBadge",
-                      "fill": "#EFF6FF",
+                      "fill": "$tag-term-bg",
                       "cornerRadius": 6,
+                      "stroke": "$tag-term-border",
+                      "strokeWidth": 1,
                       "padding": [
                         2,
                         8
@@ -24021,7 +24041,7 @@
                           "type": "text",
                           "id": "IJ6BQ",
                           "name": "L",
-                          "fill": "#1D4ED8",
+                          "fill": "$tag-term-fg",
                           "content": "後期",
                           "fontFamily": "$font-sans",
                           "fontSize": 10,
@@ -33950,6 +33970,18 @@
     "tag-category-fg": {
       "type": "color",
       "value": "#3F4E6B"
+    },
+    "tag-term-bg": {
+      "type": "color",
+      "value": "#F2F4F7"
+    },
+    "tag-term-border": {
+      "type": "color",
+      "value": "#EAECF0"
+    },
+    "tag-term-fg": {
+      "type": "color",
+      "value": "#475467"
     },
     "card-divider": {
       "type": "color",
