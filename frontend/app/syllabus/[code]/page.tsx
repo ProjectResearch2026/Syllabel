@@ -323,11 +323,14 @@ export default async function SyllabusDetailPage({ params }: { params: Params })
               target={{ programs: syllabus.programs, faculties: syllabus.faculties }}
             />
           </span>
-          {/* 抽選かオープンかは履修できるかどうかそのもの(§8.1) */}
+          {/*
+            抽選かオープンかは履修できるかどうかそのもの(§8.1)。色は登録方法だけの青緑で、
+            履修区分(選択必修のオレンジなど)と紛れないようにする(§8.2.1)
+          */}
           {registration.map((flag) => (
             <span
               key={flag}
-              className="inline-flex items-center gap-1 rounded-md border border-tag-selective-border bg-tag-selective-bg px-2 py-0.5 text-[11px] font-bold text-tag-selective-fg"
+              className="inline-flex items-center gap-1 rounded-md border border-tag-registration-border bg-tag-registration-bg px-2 py-0.5 text-[11px] font-bold text-tag-registration-fg"
             >
               <Ticket size={12} aria-hidden="true" />
               {flag}

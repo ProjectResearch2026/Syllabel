@@ -19358,6 +19358,18 @@
       "type": "color",
       "value": "#475467"
     },
+    "tag-registration-bg": {
+      "type": "color",
+      "value": "#F0FDFA"
+    },
+    "tag-registration-border": {
+      "type": "color",
+      "value": "#99F6E4"
+    },
+    "tag-registration-fg": {
+      "type": "color",
+      "value": "#0F766E"
+    },
     "bg-canvas": {
       "type": "color",
       "value": "#EDF0F5"
