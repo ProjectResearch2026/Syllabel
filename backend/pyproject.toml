@@ -13,9 +13,14 @@ dependencies = [
 
 # テスト用の依存。`uv pip install -e ".[dev]"` で入る
 # pytest-asyncio は tests/test_tools.py・tests/test_chat_agent.py の
-# `@pytest.mark.asyncio` に要る(既定の strict モードで動くため設定は持たない)
+# `@pytest.mark.asyncio` に要る(既定の strict モードで動く。ループの範囲だけ末尾で設定する)
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
 ]
+
+[tool.pytest.ini_options]
+# 非同期フィクスチャのイベントループの範囲を明示する(未設定だと pytest-asyncio が
+# 非推奨の警告を出す)。テストはどれも関数ごとにループを作る前提で書かれている
+asyncio_default_fixture_loop_scope = "function"

@@ -10,7 +10,7 @@ import {
 } from "@/lib/chat";
 import { useChatHistory } from "@/lib/chatHistory";
 import { useStudentContext } from "@/lib/studentContext";
-import { streamCourseChat } from "@/lib/chatApi";
+import { streamCourseChat, toHistory } from "@/lib/chatApi";
 import { CHAT_LOG_NOTE, questionSuggestions, type AiConversation } from "@/lib/ai";
 
 /**
@@ -89,9 +89,7 @@ export function useCourseConversation({
       const time = hhmm();
       seq += 1;
       const assistantId = `${code}-a${seq}`;
-      const history = prior
-        .filter((m) => !m.streaming)
-        .map((m) => ({ role: m.role, content: m.content }));
+      const history = toHistory(prior);
 
       setCourseMessages(code, [
         ...prior,

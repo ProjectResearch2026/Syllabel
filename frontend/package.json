@@ -1,5 +1,5 @@
 {
-  "name": "flontend",
+  "name": "frontend",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,9 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "lucide-react": "^1.72.0",
-    "motion": "^14.13.0",
-    "next": "^16.4.6",
+    "lucide-react": "^1.88.0",
+    "motion": "^14.14.0",
+    "next": "^16.5.1",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -22,11 +22,11 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.14.0",
-    "eslint-config-next": "^16.4.6",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "^16.5.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
   }

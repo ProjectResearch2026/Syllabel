@@ -8,10 +8,15 @@ from fastapi import APIRouter, Header, HTTPException, Query, Response
 import httpx
 
 from app.agents.tools import get_masters, get_syllabus, search_syllabi
+from app.settings import get_settings
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api", tags=["syllabus"])
+
+# 一括取得の1ページあたりの件数。`GET /syllabi` の `limit` の上限も兼ねる
+# (`app/timetable/offerings.py` と同じ根拠)
+_PAGE_SIZE = 500
 
 
 # **この口は api-clean の `/syllabi` を素通しする(§6.1)。教員名の表記ゆれは埋めない。**
@@ -32,8 +37,10 @@ async def api_search_syllabi(
     year: int | None = Query(default=None),
     instructor: str | None = Query(default=None),
     grade: int | None = Query(default=None),
-    limit: int | None = Query(default=None),
-    offset: int | None = Query(default=None),
+    # 上限は検索画面の1ページ(`frontend/lib/syllabus-api.ts` の PAGE_SIZE)に合わせる。
+    # 上限が無いと1回の要求で api-clean に全件を引かせられる
+    limit: int | None = Query(default=None, ge=1, le=_PAGE_SIZE),
+    offset: int | None = Query(default=None, ge=0),
 ):
     try:
         return await search_syllabi(
@@ -94,8 +101,7 @@ async def api_get_masters():
 # ため ETag を効かせて再送を避けられる。2026年度・先端理工学部で 1,219 コード /
 # 約 99KB / gzip 約 4KB。
 
-# 一括取得の1ページあたりの件数と、辿るページ数の上限(`app/timetable/offerings.py` と同じ根拠)
-_PAGE_SIZE = 500
+# 一括取得で辿るページ数の上限(`app/timetable/offerings.py` と同じ根拠)
 _MAX_PAGES = 40
 
 # 組み立て結果の保持期間(秒)。`curricula` と違い上流(api-clean)の更新で変わり得る
@@ -235,7 +241,16 @@ async def api_course_targets(
 
     検索結果のタグ付けが**絞り込みの対象となる全件**について履修可否を判定できる
     ようにするための口である。学生データは含まない。
+
+    **受け付けるのは backend が参照する開講年度(`OFFERING_YEAR`)と対象学部
+    (`target_faculty`)の組だけで、それ以外は 404 を返す。** 組み立ては1回で api-clean へ
+    約11リクエストを出し、結果は組ごとにキャッシュに残る。任意の値を受けると、値を
+    変えながら叩くだけで上流への要求とメモリが際限なく増える。frontend が送るのは
+    この組だけである(`frontend/lib/syllabus-api.ts` の OFFERING_YEAR / FACULTY)。
     """
+    settings = get_settings()
+    if year != settings.offering_year or faculty != settings.target_faculty:
+        raise HTTPException(status_code=404, detail="対象外の開講年度・学部です")
     try:
         body, etag = await _targets_payload(year, faculty)
     except httpx.HTTPStatusError as exc:

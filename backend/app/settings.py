@@ -41,8 +41,10 @@ class Settings(BaseSettings):
     http_timeout: float = 30.0
 
     # 履修要項データ層 — design.md §4.4.2 / §4.4.3
-    # 既定はリポジトリ直下のディレクトリを backend/ から相対で指す。コンテナでは
-    # docker-compose.yml が読み取り専用マウント先(/curricula・/offerings)を渡す
+    # 既定はリポジトリ直下のディレクトリを backend/ から相対で指す。コンテナでは作業
+    # ディレクトリが /app なので既定値は /curricula・/offerings を指す。公開 VM はリポジトリの
+    # clone を読み取り専用でそこへマウントするか、`CURRICULA_DIR` / `OFFERINGS_DIR` で
+    # マウント先を与える(§3.2.1)
     curricula_dir: Path = Path("../curricula")
     offerings_dir: Path = Path("../offerings")
     # backend が参照する開講年度。過去年度は読まない(§4.4.3 / §4.4.4)

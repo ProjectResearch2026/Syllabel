@@ -5,6 +5,7 @@ import {
   buildTimetable,
   checkTimetable,
   streamTimetableAssistant,
+  toHistory,
   type TimetableContext,
   type TimetableReport,
 } from "@/lib/chatApi";
@@ -204,9 +205,7 @@ export function useProposalConversation(): ProposalConversation {
       if (!text || streaming || !profile || !context) return;
 
       const assistantId = nextId("a");
-      const history = prior
-        .filter((m) => !m.streaming)
-        .map((m) => ({ role: m.role, content: m.content }));
+      const history = toHistory(prior);
       const time = hhmm();
       setMessages([
         ...prior,

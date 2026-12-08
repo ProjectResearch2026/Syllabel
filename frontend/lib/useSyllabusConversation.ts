@@ -10,7 +10,7 @@ import {
 } from "@/lib/chat";
 import { useChatHistory } from "@/lib/chatHistory";
 import { useStudentContext } from "@/lib/studentContext";
-import { streamSyllabusChat } from "@/lib/chatApi";
+import { streamSyllabusChat, toHistory } from "@/lib/chatApi";
 import { CHAT_LOG_NOTE, questionSuggestions, type AiConversation } from "@/lib/ai";
 
 /**
@@ -65,9 +65,7 @@ export function useSyllabusConversation(): AiConversation {
       const time = hhmm();
       seq += 1;
       const assistantId = `syllabus-a${seq}`;
-      const history = prior
-        .filter((m) => !m.streaming)
-        .map((m) => ({ role: m.role, content: m.content }));
+      const history = toHistory(prior);
 
       // 1件目の送信で初期メッセージを履歴に固定する（以降は store が正）
       setSyllabusMessages([

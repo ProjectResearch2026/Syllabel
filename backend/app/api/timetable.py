@@ -31,7 +31,7 @@ from app.agents.timetable_assistant import (
 )
 from app.api.agent_stream import stream_agent, to_history
 from app.api.sse import sse_response
-from app.schemas.chat import ChatMessage
+from app.schemas.chat import MAX_HISTORY_MESSAGES, MAX_MESSAGE_CHARS, ChatMessage
 from app.schemas.proposal import ProposedCourse, TargetTerm
 from app.schemas.student import StudentProfile
 from app.timetable.builder import build_timetable, check_timetable
@@ -57,7 +57,8 @@ class TimetableContextRequest(_CamelModel):
     program_code: str
     admission_year: int
     target_term: TargetTerm
-    timetable: list[ProposedCourse] = []
+    # 1学期の時間割は多くて20〜30科目。上限はリクエストの大きさを抑えるため
+    timetable: list[ProposedCourse] = Field(default=[], max_length=100)
     conditions: Conditions = Conditions()
 
 
@@ -72,13 +73,16 @@ class AssistantRequest(TimetableContextRequest):
     ツールの結果を持たないため、前の発話で出た科目のコードをこれで持ち回る(§7.3.1)。
     """
 
-    messages: list[ChatMessage] = Field(min_length=1)
+    # 履歴(`MAX_HISTORY_MESSAGES` 件まで)+ 今回の発話
+    messages: list[ChatMessage] = Field(min_length=1, max_length=MAX_HISTORY_MESSAGES + 1)
     mentioned_codes: list[str] = Field(default=[], max_length=500)
 
     @model_validator(mode="after")
     def check_last_message_is_user(self) -> "AssistantRequest":
         if self.messages[-1].role != "user":
             raise ValueError("messages の末尾は学生の発話(role: user)である必要があります")
+        if len(self.messages[-1].content) > MAX_MESSAGE_CHARS:
+            raise ValueError(f"発話は{MAX_MESSAGE_CHARS}字以内にしてください")
         return self
 
 

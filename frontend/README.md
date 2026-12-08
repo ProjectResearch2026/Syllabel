@@ -23,6 +23,8 @@ PC とモバイルで同じ URL に同じ役割の画面を置き、レイアウ
 
 ## 開発
 
+Node.js 20.9 以上が要る(Next.js の要件)。コンテナは Node 26 で動かす。
+
 ```bash
 npm install
 npm run dev        # http://localhost:3000/syllabel

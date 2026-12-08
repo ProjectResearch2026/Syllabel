@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { ArrowUp, Menu, Square, SquarePen } from "lucide-react";
 import type { AiConversation } from "@/lib/ai";
 import { titleOf } from "@/lib/chatHistory";
+import { MAX_MESSAGE_CHARS } from "@/lib/chatApi";
 import ChatHistoryMenu from "../pc/ChatHistoryMenu";
 
 /**
@@ -177,6 +178,8 @@ export function ChatInputBar({
             id={inputId}
             rows={1}
             value={value}
+            // backend は上限を超える発話を 422 で拒むので、打てる字数をそろえる
+            maxLength={MAX_MESSAGE_CHARS}
             autoFocus={autoFocus}
             onChange={(e) => {
               setValue(e.target.value);

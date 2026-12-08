@@ -377,3 +377,55 @@ def test_unreachable_upstream_is_502(monkeypatch, attr, path, error):
 
     resp = client.get(path)
     assert resp.status_code == 502
+
+
+# ---------------------------------------------------------------------------
+# 入力の検査(上流へ化けた要求を出さない・際限なく引かせない)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("path", ["/api/syllabi/%2E%2E", "/api/syllabi/X%3Flimit%3D1"])
+def test_get_syllabus_rejects_non_code(monkeypatch, path):
+    """シラバスコードの形をしない値は api-clean へ送らずに 404 を返す。"""
+    import app.agents.tools as tools_mod
+
+    sent: list[str] = []
+
+    class _Client:
+        async def get(self, url, **kwargs):
+            sent.append(url)
+            raise AssertionError("上流へ送ってはならない")
+
+    monkeypatch.setattr(tools_mod, "_get_client", lambda: _Client())
+
+    resp = client.get(path)
+    assert resp.status_code == 404
+    assert sent == []
+
+
+@pytest.mark.parametrize("params", [{"limit": 501}, {"limit": 0}, {"offset": -1}])
+def test_search_syllabi_rejects_out_of_range_paging(monkeypatch, params):
+    """`limit` は1〜500、`offset` は0以上。範囲外は上流へ送らず 422。"""
+    import app.api.syllabus as mod
+
+    async def mock_search(**kwargs):
+        raise AssertionError("上流へ送ってはならない")
+
+    monkeypatch.setattr(mod, "search_syllabi", mock_search)
+    assert client.get("/api/syllabi", params=params).status_code == 422
+
+
+@pytest.mark.parametrize(
+    "params", [{"year": 2025, "faculty": FACULTY}, {"year": 2026, "faculty": "理工学部"}]
+)
+def test_course_targets_rejects_other_year_or_faculty(monkeypatch, params):
+    """参照する開講年度・対象学部以外の組は組み立てずに 404(キャッシュも作らない)。"""
+    import app.api.syllabus as mod
+
+    async def mock_search(**kwargs):
+        raise AssertionError("上流へ送ってはならない")
+
+    monkeypatch.setattr(mod, "search_syllabi", mock_search)
+    monkeypatch.setattr(mod, "get_masters", mock_search)
+
+    assert client.get("/api/course-targets", params=params).status_code == 404
+    assert mod._targets_cache == {}

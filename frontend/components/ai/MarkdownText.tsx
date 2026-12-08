@@ -12,9 +12,9 @@ import remarkGfm from "remark-gfm";
  * 素のテキストとして描いていたため `**必修**` の `**` や `|---|---|` の罫線が
  * そのまま見えていた。
  *
- * 会話を描く4か所(モバイルのシート `AiMessageArea`、PCのパネル `AiChatPanel`、
- * モバイルの履修提案 `MobileProposalPage`、シラバス詳細のチャット欄 `SyllabusChatBox`)で**同じ描き方**を使う。字の大きさと色は吹き出しごとに違うので `className` で
- * 外から与え、ここでは Markdown の構造だけを持つ。
+ * 吹き出しを描くのは `ChatMessageList` の1か所だけで、PC のパネル(`AiChatPanel`)と
+ * モバイルの AI シート(`MobileAiAssistant`)がそれを共有する。字の大きさと色は
+ * 吹き出しごとに違うので `className` で外から与え、ここでは Markdown の構造だけを持つ。
  *
  * 規則は3つ。
  * - **生のHTMLは描かない。** `react-markdown` は既定で HTML を素通しせず、

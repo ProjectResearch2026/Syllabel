@@ -288,6 +288,29 @@ async def test_get_syllabus_raises_on_error(monkeypatch):
         await get_syllabus("NOTEXIST")
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "code", ["..", "../masters", "X?limit=1", "a#b", "%2e%2e", "a/b", "", "Y" * 65]
+)
+async def test_get_syllabus_rejects_non_code_without_request(monkeypatch, code):
+    """シラバスコードの形をしない値は上流へ送らず 404 として送出する。
+
+    そのままパスに埋めると `..` で api-clean のルートへ、`?` でクエリ付きの要求へ化ける。
+    """
+    sent: list[httpx.URL] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(request.url)
+        return httpx.Response(200, json={})
+
+    _patch_client(monkeypatch, handler)
+    with pytest.raises(httpx.HTTPStatusError) as exc_info:
+        await get_syllabus(code)
+
+    assert exc_info.value.response.status_code == 404
+    assert sent == []
+
+
 # ---------------------------------------------------------------------------
 # get_masters
 # ---------------------------------------------------------------------------

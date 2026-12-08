@@ -39,11 +39,11 @@ SSE のリクエストには学生プロファイルと対話履歴を毎回含�
 
 いずれもハードコードせず、実行時の環境変数で与える(§3.2.1)。
 
-**`lib/syllabus-api.ts` はサーバコンポーネント(`app/syllabus/page.tsx`、`app/syllabus/[code]/page.tsx`)とクライアントコンポーネント(`SyllabusTagList` 等の `fetchCurricula`)の双方から import される。** 宛先を単一の定数に置くとどちらか一方が必ず壊れるため、**オリジンはモジュール読み込み時に固定せず、呼び出しごとに解決する**(`lib/api_base.ts` の `apiBase()`。`typeof window` で呼び出し元を判別し、サーバ側は `BACKEND_ORIGIN` を読む)。この制約は到達経路の決定によらない。
+**`lib/syllabus-api.ts` はサーバコンポーネント(`app/syllabus/page.tsx`、`app/syllabus/[code]/page.tsx`)とクライアントコンポーネント(`lib/useTagMap.ts` 等の `fetchCurricula`)の双方から import される。** 宛先を単一の定数に置くとどちらか一方が必ず壊れるため、**オリジンはモジュール読み込み時に固定せず、呼び出しごとに解決する**(`lib/api_base.ts` の `apiBase()`。`typeof window` で呼び出し元を判別し、サーバ側は `BACKEND_ORIGIN` を読む)。この制約は到達経路の決定によらない。
 
 **開発時はゲートウェイが居ない。** ブラウザからの `/syllabel/api/*` は Next の開発サーバに届いてしまうため、`next.config.ts` の `rewrites()` がゲートウェイと同じ振り分けを代行する(本番では空を返し、振り分けはゲートウェイに委ねる)。
 
-`GET /api/syllabi` / `/api/syllabi/{code}` / `/api/masters` は、検索画面(`/syllabus` 一覧と `/syllabus/[code]` 詳細。§8)が使う読み取り専用エンドポイントであり、backend は §6.2 の api-clean(`GET /syllabi` / `GET /syllabi/{code}` / `GET /masters`)を中継する。api-clean は公開されない(§1.2)ため frontend からは直接呼べず、検索画面向けにも backend 側の口を置く。クエリパラメータは api-clean の `/syllabi`(`q` / `faculty` / `program` / `campus` / `term` / `day` / `period` / `year` / `instructor` / `grade` / `limit` / `offset`)を素通しし、backend は検索条件に手を加えない。**api-clean への接続失敗・タイムアウト・上流の HTTP エラーはいずれも 502 で返し**、backend 自身の不具合(500)と区別する(`app/api/syllabus.py`)。検索画面がこれらをどう使うかは §6.1.4、タグ付けは §8.2.1 に定める。
+`GET /api/syllabi` / `/api/syllabi/{code}` / `/api/masters` は、検索画面(`/syllabus` 一覧と `/syllabus/[code]` 詳細。§8)が使う読み取り専用エンドポイントであり、backend は §6.2 の api-clean(`GET /syllabi` / `GET /syllabi/{code}` / `GET /masters`)を中継する。api-clean は公開されない(§1.2)ため frontend からは直接呼べず、検索画面向けにも backend 側の口を置く。クエリパラメータは api-clean の `/syllabi`(`q` / `faculty` / `program` / `campus` / `term` / `day` / `period` / `year` / `instructor` / `grade` / `limit` / `offset`)を素通しし、backend は検索条件に手を加えない。**api-clean への接続失敗・タイムアウト・上流の HTTP エラーはいずれも 502 で返し**、backend 自身の不具合(500)と区別する(`app/api/syllabus.py`)。ただし素通しの前に次の2つを検査する。**`limit` は1〜500(検索画面の1ページの件数)・`offset` は0以上に限り**、範囲外は 422 を返す(上限が無いと1回の要求で api-clean に全件を引かせられる)。**`{code}` はシラバスコードの形(英数字・ハイフン・下線の64文字まで)に限り**、それ以外は api-clean へ送らずに 404 を返す。コードを検査せずにパスへ埋めると、`%2E%2E`(`..`)で api-clean のルートへ、`%3F`(`?`)で任意のクエリ付きの要求へ化ける。同じ検査は AI のツール `get_course` と講義単位チャットにも掛かる(いずれも `app/agents/tools.py` の `get_syllabus()` を通る)。検索画面がこれらをどう使うかは §6.1.4、タグ付けは §8.2.1 に定める。
 
 `GET /api/curricula/{program_code}/{admission_year}` は、タグ付け(§8.2.1)と卒業残り単位の表示(§4.4.5)が必要とする**科目レイヤ**(§4.4.3)を返す。**backend は次の項目を解決済みの状態で返し、履修要項の構造をクライアントに持ち込まない。**
 
@@ -83,6 +83,7 @@ SSE のリクエストには学生プロファイルと対話履歴を毎回含�
 - **`timetable`** は今の時間割(§5.3 の `ProposedCourse` の配列)で、空でもよい。**学生が自分で入れた科目は `source: "student"`** とし、組み立て(§7.2)はこれを外さない。コマが重なっていてもよい(学生は重なりを承知で入れられる。§8.3.6)
 - **`conditions`** は時間割の形についての条件(§7.2.2)。frontend はアシスタントの `conditions` イベント(§6.1.1)と `/api/timetable/build` の応答の値をそのまま持って送り、中身を画面で組み立てない(条件は会話で変える)
 - **前提の不足はストリームを開く前に状態コードで返す。** (課程コード, 入学年度) に対応する履修要項が無ければ 404、学年が無いなど前提の不足は 400、api-clean に届かなければ 502(§6.1.1)
+- **リクエストの大きさに上限を置き、超えたら 422 を返す。** 学生の入力をそのままモデルに渡すため、上限が無いと巨大な本文でモデルの文脈を埋め、生成の枠(トークン。§3.4.3)を長く塞げる。値は通常の使い方では当たらないよう広く取る。発話は4,000字、対話履歴は100件・1件20,000字(AI の回答も入るため発話より広い)、既修得科目は500件(科目名は200字・単位数は0〜30)、時間割は100科目まで。シラバスチャット(§7.4・§7.5)にも同じ上限が掛かる(`app/schemas/chat.py`・`app/schemas/student.py`)。**frontend は送る履歴を古い発話から落として上限に収め(`lib/chatApi.ts` の `toHistory()`)、入力欄は4,000字で止める**。両者の値は同じに保つ
 
 `POST /api/timetable/assistant` は、時間割の文脈に**対話全体を1本の `messages`** で足して受ける。**`messages` の末尾(role: user)が今回の発話、それより前が履歴である。** `messages` が空、または末尾が `assistant` なら 422 を返す。**時間割が空でも成立する**(時間割を組む前の「何ができる?」にも答える)。あわせて `mentionedCodes`(会話のツールの行に出たシラバスコード。古い順。省略可・500件まで)を受ける。対話履歴は本文だけでツールの結果を持たないため、前の発話で検索した科目のコードを frontend が会話のツールの行(検索の `codes` と、引数の `titles` の鍵)から集めて送り返す(`lib/chat.ts` の `mentionedCodes()`)。backend はそれを開講情報で引き直して【会話で出た科目】に載せる(§7.3.1)。
 
@@ -186,6 +187,7 @@ SSE を返す3本(`/api/timetable/assistant`・`/api/chat/syllabus`・`/api/chat
 **`GET /api/course-targets?year=&faculty=`** は、シラバスコード → 対象課程の対応を (開講年度, 学部) 単位でまとめて返す。一覧のタグでの絞り込みは検索結果の全件に効かせる(§6.1.4)ため、全件ぶんの対象課程が手元に要る。
 
 - **組み立て方。** api-clean の `GET /syllabi`(一覧)は対象課程を返さず、対象課程は `GET /syllabi/{code}` にしかない(§6.2)。1件ずつ引くと母数ぶんのリクエストになるため、**課程名で絞った一覧を課程ごとに引いて集合演算で組み立てる。** `program` は完全一致で、対象課程を持たないシラバスはその絞り込みから落ちるため、**どの課程の結果にも現れないコードを課程指定なし(空配列)とする**
+- **受け付けるのは backend が参照する開講年度(`OFFERING_YEAR`)と対象学部の組だけである。** それ以外は組み立てずに 404 を返す。組み立ては1回で api-clean へ約11リクエストを出し、結果は組ごとに保持するため、任意の値を受けると値を変えながら叩くだけで上流への要求とメモリが際限なく増える。frontend が送るのはこの組だけである
 - **学生データを含まない。** (開講年度, 学部)だけで決まるため、ETag と `Cache-Control: public, max-age=3600, must-revalidate` を付ける
 - **backend は組み立て結果を (開講年度, 学部) ごとに保持し、1時間の期限を置く。** 上流(api-clean)の更新で変わり得るため、`/api/curricula` と違って恒久には持たない。組み立ては (開講年度, 学部) ごとに同時に1本だけとする(経路のトークンゲートウェイは同一トークンの同時リクエストを 503 で弾き得る)。期限切れのあとは古い結果をすぐ返し、組み直しを裏で1本だけ走らせる。待たせるのは結果を1つも持たない起動直後だけである。組み直しに失敗したら古い結果を使い続け、60秒おいてから再試行する(`app/api/syllabus.py` の `_targets_payload()`)
 - **失敗しても一覧は出す。** タグは検索の付加価値であって前提ではない。frontend は失敗を null として扱い、修得済み以外のタグを出さずに続ける(`app/syllabus/page.tsx`)

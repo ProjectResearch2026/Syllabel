@@ -2,8 +2,9 @@ FROM python:3.14-slim
 
 # 依存は uv.lock に記録した版のとおりに入れる。pyproject.toml の範囲指定から
 # ビルドのたびに解決し直すと、ビルドした日やキャッシュの有無で中身が変わり、
-# リポジトリに記録した版と稼働中の版が食い違う
-RUN pip install --no-cache-dir uv
+# リポジトリに記録した版と稼働中の版が食い違う。uv 自身も版を固定する(uv の版が
+# 変わると、同じ uv.lock からでも入り方が変わり得る)
+RUN pip install --no-cache-dir uv==0.13.13
 
 WORKDIR /app
 

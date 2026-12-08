@@ -16,6 +16,31 @@ import { apiBase } from "@/lib/api_base";
  * リクエストには学生プロファイルと対話履歴を毎回含める(サーバ側で永続化しないため)。
  */
 
+/**
+ * 発話1件の字数の上限。backend の `MAX_MESSAGE_CHARS`(`backend/app/schemas/chat.py`)と
+ * 同じ値に保つ。入力欄(`components/ai/ChatParts.tsx`)がこれ以上打たせない
+ */
+export const MAX_MESSAGE_CHARS = 4000;
+
+/** 送る対話履歴の件数の上限。backend の `MAX_HISTORY_MESSAGES` と同じ値に保つ */
+const MAX_HISTORY_MESSAGES = 100;
+
+/** 履歴の1件の字数の上限。backend の `MAX_CONTENT_CHARS` と同じ値に保つ */
+const MAX_CONTENT_CHARS = 20000;
+
+/**
+ * 画面の会話から、backend に送る対話履歴を作る。受信中の吹き出しは送らない。
+ *
+ * **backend は大きすぎる履歴を 422 で拒む**(モデルの文脈を巨大な本文で埋めさせない
+ * ため)。長く続いた会話でも送れるよう、古い発話から落として上限に収める。
+ */
+export function toHistory(messages: readonly ChatMessage[]): Pick<ChatMessage, "role" | "content">[] {
+  return messages
+    .filter((m) => !m.streaming)
+    .slice(-MAX_HISTORY_MESSAGES)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CONTENT_CHARS) }));
+}
+
 /** 提案する学期(次に登録する学期。`lib/targetTerm.ts`)。`grade` はその学期の学年 */
 export type TargetTermBody = { year: number; term: "前期" | "後期"; grade: 1 | 2 | 3 | 4 };
 

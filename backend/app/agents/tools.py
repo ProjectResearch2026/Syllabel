@@ -1,10 +1,17 @@
+import re
 from functools import lru_cache
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
 from app.agents.instructor_name import spell_instructor_name
 from app.settings import get_settings
+
+# シラバスコードとして受け付ける形。実データは英大文字と数字の10文字(`Y00…` / `G26…`)
+# だが、上流の採番が変わっても通るよう英数字・ハイフン・下線の64文字までに広く取る。
+# `.` `/` `?` `#` `%` などの区切り文字を通さないことが目的である
+_SYLLABUS_CODE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
 @lru_cache
@@ -152,8 +159,24 @@ async def get_syllabus(code: str) -> dict:
 
     Returns:
         api-clean の /syllabi/{code} レスポンス(dict)をそのまま返す。
+
+    Raises:
+        httpx.HTTPStatusError: 上流が失敗を返したとき。**シラバスコードの形をしない値も
+            上流へ送らず、404 として送出する**(呼び出し側は「見つからない」として扱う)。
+
+    **コードは利用者(URL のパス)とモデル(ツールの引数)から届くため、検査してから
+    パスに入れる。** そのまま f-string で埋めると `..` で api-clean のルートへ、`?` で
+    任意のクエリ付きのリクエストへ化ける。形の検査に加えて、区切り文字が効かないよう
+    パーセントエンコードもする。
     """
-    resp = await _get_client().get(f"/syllabi/{code}")
+    if not _SYLLABUS_CODE.fullmatch(code):
+        request = httpx.Request("GET", f"{get_settings().api_clean_base_url}/syllabi/")
+        raise httpx.HTTPStatusError(
+            "invalid syllabus code",
+            request=request,
+            response=httpx.Response(404, request=request),
+        )
+    resp = await _get_client().get(f"/syllabi/{quote(code, safe='')}")
     resp.raise_for_status()
     return resp.json()
 

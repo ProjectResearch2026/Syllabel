@@ -257,3 +257,49 @@ def test_course_chat_maps_upstream_errors(monkeypatch, error, status):
     monkeypatch.setattr(mod, "get_syllabus", fake_get_syllabus)
     resp = client.post("/api/chat/syllabus/Y000000006", json={"message": "x"})
     assert resp.status_code == status
+
+
+# ---------------------------------------------------------------------------
+# リクエストの大きさの上限(モデルの文脈を巨大な本文で埋めさせない)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"message": "あ" * 4001},
+        {"message": "質問", "history": [{"role": "user", "content": "あ"}] * 101},
+        {"message": "質問", "history": [{"role": "assistant", "content": "あ" * 20001}]},
+        {
+            "message": "質問",
+            "profile": {
+                "completedCourses": [
+                    {"title": "情報基礎", "year": 2026, "term": "前期", "credits": 2, "status": "passed"}
+                ]
+                * 501
+            },
+        },
+    ],
+)
+def test_chat_rejects_oversized_request(body):
+    """上限を超えるリクエストはモデルを呼ばずに 422 で返す。"""
+    resp = client.post("/api/chat/syllabus", json=body)
+    assert resp.status_code == 422
+    # 上限の検査で弾かれている(必須項目の欠けなど、ほかの不備ではない)
+    assert {e["type"] for e in resp.json()["detail"]} <= {"string_too_long", "too_long"}
+
+
+def test_timetable_assistant_rejects_long_utterance():
+    """時間割のアシスタントも、今回の発話が上限を超えたら 422(履歴の1件より狭い)。"""
+    body = {
+        "studentProfile": {"grade": 2, "program": "知能情報メディア課程"},
+        "programCode": "02",
+        "admissionYear": 2025,
+        "targetTerm": {"year": 2026, "term": "前期", "grade": 2},
+        "messages": [{"role": "user", "content": "あ" * 4001}],
+    }
+    resp = client.post("/api/timetable/assistant", json=body)
+    assert resp.status_code == 422
+    # ほかの項目の不備ではなく、発話の長さで弾かれている
+    assert [e["msg"] for e in resp.json()["detail"]] == [
+        "Value error, 発話は4000字以内にしてください"
+    ]

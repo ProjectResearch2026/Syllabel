@@ -25,13 +25,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 | 技術 | バージョン | 用途 |
 |---|---|---|
-| Next.js | ^16.4.6 | Webフレームワーク(App Router) |
+| Next.js | ^16.5.1 | Webフレームワーク(App Router) |
 | React | ^19.3.1 | UIライブラリ |
 | TypeScript | ^6 | 言語 |
 | Tailwind CSS | ^4 | スタイリング |
 | Zustand | — | クライアント状態管理(永続化オフ) |
 | pdfjs-dist | — | 成績表PDFのクライアント側解析 |
-| lucide-react | ^1.72.0 | アイコン |
+| lucide-react | ^1.88.0 | アイコン |
 | react-markdown | ^10.1.0 | AI回答のMarkdown描画(+ remark-gfm / remark-breaks) |
 
 ## ディレクトリ構成
@@ -130,7 +130,7 @@ SSEは `fetch` + `ReadableStream` で受信し、受信したchunkを逐次 Reac
 
 **`step` は届いた順に1手ずつ、150ms 空けて時間割に描く**(`lib/timetableBuild.ts` の `buildPlayer`)。組み立ては数秒で終わり手順はほぼ一度に届くので、そのまま当てると何が起きたか見えない。**backend は待たない。** **ただし先頭に並ぶ `keep`(残す科目)はまとめて一度に当て、表を空にしない**(組み直しは今の全科目を `keep` で返すので、空にして入れ直すと組み直すたびに時間割が一度消えて見える)。最後の `timetable` で表を確定させる。組み立てが始まったのに `timetable` が届かなかったら(失敗・中断)、始める前の時間割へ戻す。
 
-リクエストには**学生プロファイルと対話履歴を毎回含める**(サーバー側で永続化しないため)。**対話履歴は本文だけなので、時間割のアシスタントには会話のツールの行に出たシラバスコードも `mentionedCodes` として送る**(`lib/chat.ts` の `mentionedCodes()`。検索の `codes` と引数の `titles` の鍵から集める。design.md §7.3.1)。送らないと、モデルは前の発話で勧めた科目のコードを記憶で書く。**時間割(`timetable`)と条件(`conditions`)も frontend が持ち、`/api/timetable/*` に毎回送る。** **学生が手で時間割を直したら、条件を合わせる**(手で外した科目を `include` から、手で入れた科目を `exclude` から除く。`lib/proposal.ts` の `reconcile()`)。残すと次の組み立てで手で直したことが戻される。 条件はアシスタントの `conditions` イベントと `/api/timetable/build` の応答の値をそのまま持ち、画面で組み立てない。シラバスチャット・講義単位チャットにも課程コード・入学年度・対象学期を送る(揃えば。`lib/studentContext.ts` の `useStudentContext()`)。backend はそれで、その学生にとっての区分・要件枠で答える。
+リクエストには**学生プロファイルと対話履歴を毎回含める**(サーバー側で永続化しないため)。**対話履歴は `lib/chatApi.ts` の `toHistory()` で作る**(受信中の吹き出しを除き、backend の上限=100件・1件20,000字に収める。超えると 422 で会話が止まる)。入力欄は `MAX_MESSAGE_CHARS`(4,000字)で止める。どちらの値も backend の `app/schemas/chat.py` と同じに保つ(design.md §6.1)。**対話履歴は本文だけなので、時間割のアシスタントには会話のツールの行に出たシラバスコードも `mentionedCodes` として送る**(`lib/chat.ts` の `mentionedCodes()`。検索の `codes` と引数の `titles` の鍵から集める。design.md §7.3.1)。送らないと、モデルは前の発話で勧めた科目のコードを記憶で書く。**時間割(`timetable`)と条件(`conditions`)も frontend が持ち、`/api/timetable/*` に毎回送る。** **学生が手で時間割を直したら、条件を合わせる**(手で外した科目を `include` から、手で入れた科目を `exclude` から除く。`lib/proposal.ts` の `reconcile()`)。残すと次の組み立てで手で直したことが戻される。 条件はアシスタントの `conditions` イベントと `/api/timetable/build` の応答の値をそのまま持ち、画面で組み立てない。シラバスチャット・講義単位チャットにも課程コード・入学年度・対象学期を送る(揃えば。`lib/studentContext.ts` の `useStudentContext()`)。backend はそれで、その学生にとっての区分・要件枠で答える。
 
 ## AIの回答の描き方
 

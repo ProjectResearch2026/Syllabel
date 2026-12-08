@@ -82,15 +82,15 @@ class Conditions(_CamelModel):
     """
 
     scope: Scope = "不足を埋める"
-    free_days: list[Weekday] = []
+    free_days: list[Weekday] = Field(default=[], max_length=7)
     free_day_count: int = Field(0, ge=0, le=5)
-    avoid_periods: list[PeriodRule] = []
+    avoid_periods: list[PeriodRule] = Field(default=[], max_length=50)
     max_days: int | None = Field(None, ge=1, le=5)
     max_periods_per_day: int = Field(DEFAULT_MAX_PERIODS_PER_DAY, ge=1, le=7)
     target_credits: int | None = Field(None, ge=1)
-    include: list[str] = []
-    exclude: list[str] = []
-    assume_passed: list[str] = []
+    include: list[str] = Field(default=[], max_length=100)
+    exclude: list[str] = Field(default=[], max_length=100)
+    assume_passed: list[str] = Field(default=[], max_length=100)
 
     def wanted_free_days(self) -> int:
         """全休にしたい平日の数。指定した曜日の数より少なくはならない。"""

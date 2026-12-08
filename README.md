@@ -84,6 +84,8 @@ uvicorn app.main:app --reload      # 開発サーバ(http://localhost:8000)
 
 ### frontend
 
+Node.js 20.9 以上が要る(Next.js の要件)。コンテナ(`frontend/Containerfile`)は Node 26 で動かす。
+
 ```bash
 cd frontend
 npm install
@@ -102,7 +104,7 @@ npm run dev                        # http://localhost:3000/syllabel
 
 **公開デプロイを挟まずに、手元で画面を見ながら開発できる。** シラバス検索・講義詳細・履修要項のタグ表示までが実データで動く。vllm は立てないので、チャットと履修提案は使えない(その2つは実機で確かめる)。
 
-必要なもの: docker (compose v2)、Python 3.12 以上、Node.js。
+必要なもの: docker (compose v2)、Python 3.12 以上、Node.js 20.9 以上。
 
 **1. シラバスバックエンド(api-clean + Postgres)を立てる。** 別リポジトリ [ProjectResearch2026/syllabus_backend](https://github.com/ProjectResearch2026/syllabus_backend) が、シラバスの元データ(xlsx)ごと持っている。初回だけ:
 
@@ -164,7 +166,7 @@ podman exec -it syllabel-backend python -m scripts.smoke_api_clean
 
 時間割の組み立て(`build`)はモデルを呼ばず数秒で返る。アシスタント(`chat`)はツール呼び出しを挟んでモデル呼び出しが2回以上になる(設計§7.2・§7.3)。
 
-## 実装状況(2026-10-23)
+## 実装状況(2026-12-08)
 
 | 領域 | 状況 |
 |---|---|
@@ -172,6 +174,7 @@ podman exec -it syllabel-backend python -m scripts.smoke_api_clean
 | backend / チャット | `POST /api/chat/syllabus`・`/api/chat/syllabus/{code}` 実装済み(シラバスを探すツール `search_courses` / `get_course` は時間割のアシスタントと共有) |
 | backend / 履修要項 | YAML スキーマ・ロード・マージ・要件充足判定、`GET /api/curricula/{program_code}/{admission_year}`・`POST /api/requirements` 実装済み |
 | backend / 時間割 | `POST /api/timetable/build`(組み立て。モデルを呼ばない)・`/check`(レポート)・`/assistant`(会話。SSE)実装済み。組み立ては実データ(ダミー学生48人)で確認済み。アシスタントの実機での確認は未実施(設計§13) |
+| backend / 入力の検査 | シラバスコードの形・`/api/course-targets` の開講年度と学部・`limit` / `offset` の範囲・会話と時間割のリクエストの大きさを検査し、上流へ化けた要求を出さない(設計§6.1) |
 | frontend | 全画面を実装済み。backend との接続は設計§6.1 の宛先・SSE 書式・スキーマに準拠(`lib/api_base.ts` / `lib/chatApi.ts` / `lib/syllabus-api.ts`) |
 | 履修要項データ | 2023〜2026年度入学の6課程 + 教養教育科目を作成済み |
 | 開講年度データ | 2026年度分を作成済み。同名科目や専攻科目の改訂など例外的な対処が要る箇所があるため、生成スクリプトでは作っていない |
